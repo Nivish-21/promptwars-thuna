@@ -1,51 +1,56 @@
 # Status — Thuna
 
-**Phase:** Foundation complete + deployed. **Integration phase is next — start it in a FRESH
-session** (this one is near its context limit; no mid-build compaction, per project rules).
+**Phase:** Phases 3–6 backend COMPLETE + UI built in parallel. Both committed on branch `ui`.
+**Next: end-to-end verification + deploy — do in a FRESH session** (this one hit its context limit).
 
 ## Resume here (first message for the new session)
-> "Continue Thuna from docs/. Do the integration phase in docs/plan.md Phases 3–6."
+> "Continue Thuna on branch `ui`. Verify end-to-end, run `next build`, smoke-test the P0
+> journeys, write the README, then push + deploy."
 
-## Links (already live)
-- Live app: https://promptwars-ruby-psi.vercel.app  (Vercel prod, public, auto-deploys from main)
-- Repo: https://github.com/Nivish-21/promptwars-thuna  (branch: main)
+## Where things stand (branch `ui`, tree clean)
+Git log (newest first): `77901b3` backend · `97cb354` UI handoff doc · `2ea7c74` UI client · `eed9407` base.
+- **All 77 vitest tests pass; `tsc --noEmit` clean; `eslint` clean; prettier formatted.**
+- The two-agent parallel split worked: **zero file overlap** between backend and UI.
 
-## What EXISTS on disk + committed (do not rebuild)
-- Scaffold: Next.js 16.2, TS strict, Tailwind v4, ESLint, App Router, `src/`. Local install done.
-- `src/app/page.tsx` — real landing (hero + tiered emergency helplines + disclaimer).
-- `src/app/layout.tsx` — metadata set. `src/app/globals.css` — Tailwind v4 default tokens.
-- `src/data/helplines.ts` — `Helpline` type, `HELPLINES` (108/112/14416/1056/KIRAN/14405/181/1098), `helplinesForTier()`.
-- `src/data/centres.ts` — `Centre` type, `CENTRES` (14 districts, verified numbers), `centresByDistrict()`, `VIMUKTHI_TOLLFREE`.
-- `src/data/knowledge.ts` — `KnowledgeItem` type, `KNOWLEDGE_BASE` (9 sourced items), helpers.
-- `src/i18n/en.json` + `ml.json` — ~60 parallel keys (EN + Malayalam).
-- `src/lib/triage.ts` — `Persona`, `TriageOutcome`, `routeTriage()`, `outcomeToTier`. (+ triage.test.ts, 18 cases)
-- `src/lib/safety.ts` — `detectCrisisSignals()`, `filterAiOutput()`, `UNSAFE_PATTERNS`. (+ safety.test.ts, 30+ cases)
-- `src/lib/prompts.ts` — `SYSTEM_GUARDRAILS`, `buildPrompt(mode,persona,lang,situation,tags)`, injection-hardened.
-- Source files typecheck clean (strict). Test files error only on missing `vitest` (install below).
+### Backend (committed, verified green)
+- `src/lib/aiSchema.ts` — zod request contract (mode/persona/lang/situation≤500/tags≤6) + `AiResponse`.
+- `src/lib/gemini.ts` — `server-only` Gemini 2.0 Flash client, `generate()` (maxOutputTokens 300).
+- `src/app/api/ai/route.ts` — POST: per-IP rate-limit → zod → `detectCrisisSignals` → `buildPrompt`
+  → `generate` → `filterAiOutput`. Node runtime, force-dynamic, never logs prompt/response content.
+- `next.config.ts` — CSP (`connect-src 'self'`; AI is server-proxied) + XFO DENY, nosniff, referrer, HSTS,
+  Permissions-Policy (mic=self for opt-in STT).
+- Tests added: `prompts.test.ts`, `aiSchema.test.ts`.
+- **Fixed real safety-filter gaps** in `safety.ts` (the committed `safety.test.ts` had never been run):
+  digit-attached doses (`5mg`), inflected "abused", and category mis-attribution. `UNSAFE_PATTERNS` rewritten.
 
-## Integration phase — exact next steps (main-thread, single-writer)
-1. Install remaining deps (per docs/dependencies.md):
-   `npm i @google/generative-ai zod lucide-react class-variance-authority clsx tailwind-merge`
-   `npm i -D vitest @testing-library/react @testing-library/jest-dom jsdom @vitejs/plugin-react`
-   Add `vitest.config.ts` (jsdom env). Run `npx vitest run src/lib` — triage + safety tests must pass.
-2. `src/lib/gemini.ts` — server-only client (`GEMINI_API_KEY`), `generate()` helper. `.env.example` with `GEMINI_API_KEY=`.
-3. `src/app/api/ai/route.ts` — POST, zod-validate + cap payload, strip PII, `buildPrompt`, call Gemini,
-   run `filterAiOutput`, return `{text, crisis}`. Per-IP rate limit. Never log prompt content.
-4. i18n provider + `useTranslation` hook (reads en/ml json) + `useSpeech` hook (TTS always, opt-in STT).
-5. App context (role + language) → localStorage; **never send safety plan/contacts to the AI**.
-6. Pages: onboarding+consent+safety-plan; Triage Gate; craving intervention; emergency + crisis screens;
-   emergency scripts; safety tools (tel: + centres). Wire via `routeTriage`/`outcomeToTier`/`HELPLINES`.
-7. Layout shell: header (role+lang switch), skip link, persistent crisis banner + disclaimer, ARIA landmarks.
-8. Security: CSP + headers in `next.config.ts` (`connect-src` → Gemini endpoint), text-only rendering.
-9. A11y pass (WCAG 2.2 AA: 2.5.8, 1.4.3, 2.4.7, 4.1.3). Lint + format + `npx vitest run`. README.
-10. Commit + push after each phase (user preference). Vercel auto-deploys main; verify live.
+### UI (committed by parallel agent `2ea7c74`)
+- Pages: home, triage, craving, emergency, crisis, scripts, safety, companion, onboarding, learn.
+- `src/components/ThunaApp.tsx` (~1100 lines) + `AppShell.tsx`, `src/hooks/useAi.ts`, `useSpeech.ts`,
+  `src/i18n/index.tsx`, `src/providers/AppProvider.tsx`, rewritten `globals.css` + `layout.tsx`.
+- **Contract seam VERIFIED:** `useAi.ts` matches `/api/ai` exactly (request fields, 500-cap,
+  `{text,crisis,blocked}`, error codes). Should work end-to-end once a key is set.
+
+## NOT done yet (next session — in priority order)
+1. `npx next build` — confirm the whole app (UI + route + CSP) compiles under Next 16. Fix any errors.
+2. Add `GEMINI_API_KEY` to `.env.local`; `npm run dev`; smoke-test every P0 journey in Chrome
+   (triage → craving AI script; unwell → 108; self-harm → 14416; caregiver; companion chat; safety tools;
+   EN↔ML switch; tap-only). Verify `useSpeech` TTS + crisis banner.
+3. Read `docs/UI_HANDOFF.md` (added by the UI agent) — reconcile any notes/assumptions.
+4. `README.md` — overview, alignment, setup, env, architecture, **safety/triage model, data-use &
+   consent notes**, accessibility & security. (DoD item, not started.)
+5. Push branch `ui` (or merge to `main`) → Vercel; add `GEMINI_API_KEY` in project env; verify live.
+
+## Watch-items / gotchas
+- **`GEMINI_API_KEY` is required** for the AI route (`.env.local` + Vercel). Without it the route returns 502.
+- `.gitignore` `.env*` also ignores `.env.example` → it was force-added once. Consider a `!.env.example` exception.
+- `AGENTS.md` + `CLAUDE.md` are still UNTRACKED (predate this work) — user's call whether to commit.
+- An earlier interrupted `npm install` left truncated native binaries; a clean reinstall fixed it. If
+  vitest/rolldown ever errors with "load command content extends beyond end of file", `rm -rf node_modules
+  package-lock.json && npm install`.
+- Malayalam TTS voice may be absent → text always shown. Demo in Chrome. Free-tier Gemini trains on inputs —
+  only non-identifying situation text is sent; safety plan/contacts never leave the device.
 
 ## Locked decisions (unchanged)
-Next.js 16 + TS + Tailwind v4 + shadcn/Radix; Gemini 2.0 Flash server-side, data-minimised
-(plan/contacts never sent); Web Speech as enhancement only; localStorage (no server DB); Vercel.
-
-## Watch-items
-- Malayalam TTS voice may be absent → always show text. Demo in Chrome.
-- Free-tier Gemini trains on data → send only non-identifying situation text; consent notice required.
-- Don't propagate the unverified "52%/Nature" AI-undertriage stat (PRD §12 note).
-- Vercel: `GEMINI_API_KEY` must be added in project env settings before the AI route works in prod.
+Next.js 16 + TS strict + Tailwind v4; Gemini 2.0 Flash server-side, data-minimised; all 4 AI modes exposed
+(each passes guardrails + output filter); `/api/ai` non-streaming JSON (UI fakes typewriter reveal);
+localStorage only; Vercel. Parallel two-agent split with disjoint file ownership; deps installed once by backend.
