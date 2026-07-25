@@ -43,3 +43,23 @@ Executed as a two-agent parallel split with disjoint file ownership; seam = POST
   contradiction; added a Rubric-alignment column to §8; corrected stale "Next.js 15"→16.
 - **Pending (next session):** end-to-end integration check (`useAi.ts` vs the contract),
   `next build`, dev smoke test of all P0 journeys, README, deploy verify.
+
+## Phase 3–6 integration session (this session, branch `ui`)
+- Added `docs/COORDINATION.md`: shared STATUS/CONTRACT/FROM BACKEND/FROM UI bus with the
+  parallel UI agent. Frozen `/api/ai` contract copied in from `aiSchema.ts`.
+- `npx next build`: 0 errors. Fixed the Turbopack workspace-root warning from `UI_HANDOFF.md`
+  by pinning `turbopack.root` in `next.config.ts` (a stray lockfile in the parent directory was
+  making Next infer the wrong root).
+- Investigated a UI-reported raw `HTTP 500` from `/api/ai`: traced to a stale `next dev` process
+  squatting on port 3000 from an earlier session, not this route. On the real dev server, the
+  route already returns the contracted `502 {"error":"ai_unavailable"}` correctly; no code
+  change needed. Logged the finding and the real root cause (Gemini free-tier quota `limit: 0`
+  on the `Promptwars` GCP project, an account issue) to `docs/COORDINATION.md`.
+- Cleared 3 eslint warnings (1 unused import, 2 destructure-to-omit patterns needing scoped
+  disables) in `aiSchema.test.ts` / `safety.test.ts`. Project now lints at 0 errors/0 warnings.
+- Wrote `README.md`: overview, hackathon alignment, setup, env, architecture, safety/triage
+  model, data-use & consent, accessibility, security. Passed through the humanizer skill (12 em
+  dashes removed, no promotional/AI-vocabulary language found).
+- **Blocked, not code:** live Gemini calls 429 with zero free-tier quota on the current key's
+  GCP project. `.env.local` holds this key locally; the same (currently non-working) key is set
+  in Vercel by the user. Full live end-to-end AI verification is pending a working key.

@@ -112,3 +112,50 @@ must NOT run `npm install`.
 
 ---
 Status: PLAN v2 (post panel review) — Phases 0–2 shipped; Phase 3–6 in progress via parallel split.
+Phase 3–6 integration session (below): steps 0–3 done, step 4 (push + live verify) pending a
+working Gemini key.
+
+---
+
+## Phase 3–6 integration session (this thread, branch `ui`, backend+integration+build+README+deploy owner)
+
+Goal: finish the backend/integration owner's remaining checklist from `docs/status.md`. Two-agent
+split stays in force — UI-owned files are off-limits to this thread. `docs/COORDINATION.md` is the
+shared bus the UI agent's loop watches.
+
+**Blocker resolved (key acquired):** user pasted the real AI Studio key (project `Promptwars`,
+972592820181), confirmed against the AI Studio API-key-details screenshot. Written to
+`.env.local` (gitignored) and already present in Vercel (Preview + Production, confirmed via
+`vercel env ls`).
+
+- [x] 0. Create `docs/COORDINATION.md` (STATUS / CONTRACT / FROM BACKEND / FROM UI), commit,
+      post opening FROM BACKEND note. Commit `d587af5`. UI agent has since restructured/used it
+      correctly (their commit `d57678d`); a live two-way thread is running in the file.
+- [x] 1. `npx next build` — 0 errors. Also fixed the `turbopack.root` workspace-warning from
+      `UI_HANDOFF.md` (stray parent lockfile) in `next.config.ts`. Commit `4a894c2`.
+- [x] 2. Put `GEMINI_API_KEY` in `.env.local`, ran `npm run dev`, hit `/api/ai` directly.
+      **Route logic verified correct**: returns the contracted `502 {"error":"ai_unavailable"}`
+      on provider failure exactly as designed (`route.ts`'s try/catch around `generate()` needed
+      no fix). The UI's earlier "raw 500" report was traced to a stale dev server squatting on
+      :3000 from an earlier session, an unrelated process, not this route — logged in
+      `docs/COORDINATION.md`, UI acknowledged.
+      **New finding, NOT code-fixable here:** the Gemini call itself 429s with
+      `limit: 0` for `generate_content_free_tier_requests` on the `Promptwars` GCP project — no
+      free-tier quota provisioned on that project. Live end-to-end AI response text has NOT been
+      observed yet; blocked on the user getting a working key (see docs/status.md watch-items).
+      UI is using its mocked-200 path for now, which is a legitimate substitute per
+      `docs/COORDINATION.md`.
+- [x] 3. Wrote `README.md` (overview, hackathon alignment, setup, env, architecture,
+      safety/triage model, data-use & consent, accessibility, security). Ran through humanizer:
+      removed 12 em dashes, no promotional/AI-vocabulary tells found. Commit `4a894c2`.
+- [ ] 4. Push branch `ui` to `origin` (github.com/Nivish-21/promptwars-thuna). Vercel env is
+      already set (user did this manually with the same not-yet-working key; will need updating
+      once a working key is confirmed). Live-URL smoke test still pending a working key.
+
+**Also done, not in the original 4 steps:** cleared 3 eslint warnings in backend-owned test
+files (`aiSchema.test.ts`, `safety.test.ts`) to reach 0 errors/0 warnings — commit `2fc65e8`.
+Full suite: 77/77 vitest tests pass, `tsc --noEmit` clean, eslint clean, prettier clean.
+
+**Explicit scope guard held throughout:** no edits made to any UI-owned file (pages,
+`ThunaApp.tsx`, `AppShell.tsx`, hooks, `src/i18n/*`, `src/providers/*`, `globals.css`,
+`layout.tsx`).

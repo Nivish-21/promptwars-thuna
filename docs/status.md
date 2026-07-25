@@ -1,56 +1,80 @@
 # Status — Thuna
 
-**Phase:** Phases 3–6 backend COMPLETE + UI built in parallel. Both committed on branch `ui`.
-**Next: end-to-end verification + deploy — do in a FRESH session** (this one hit its context limit).
+**Phase:** Phase 3–6 integration session in progress on branch `ui`. Build/lint/tests all green,
+README written, coordination bus with the UI agent live. **Blocked on: a working Gemini API key
+(quota issue, not code).**
 
-## Resume here (first message for the new session)
-> "Continue Thuna on branch `ui`. Verify end-to-end, run `next build`, smoke-test the P0
-> journeys, write the README, then push + deploy."
+## Where things stand (branch `ui`)
 
-## Where things stand (branch `ui`, tree clean)
-Git log (newest first): `77901b3` backend · `97cb354` UI handoff doc · `2ea7c74` UI client · `eed9407` base.
-- **All 77 vitest tests pass; `tsc --noEmit` clean; `eslint` clean; prettier formatted.**
-- The two-agent parallel split worked: **zero file overlap** between backend and UI.
+Git log (newest first): `4a894c2` README + turbopack.root fix · `2fc65e8` lint fixes + quota
+diagnosis logged · `d57678d` UI safety-routing fix · `d587af5` COORDINATION.md added ·
+`9ba5d09` earlier backend snapshot · `77901b3` backend Phase 3–6 · `2ea7c74` UI client build.
 
-### Backend (committed, verified green)
-- `src/lib/aiSchema.ts` — zod request contract (mode/persona/lang/situation≤500/tags≤6) + `AiResponse`.
-- `src/lib/gemini.ts` — `server-only` Gemini 2.0 Flash client, `generate()` (maxOutputTokens 300).
-- `src/app/api/ai/route.ts` — POST: per-IP rate-limit → zod → `detectCrisisSignals` → `buildPrompt`
-  → `generate` → `filterAiOutput`. Node runtime, force-dynamic, never logs prompt/response content.
-- `next.config.ts` — CSP (`connect-src 'self'`; AI is server-proxied) + XFO DENY, nosniff, referrer, HSTS,
-  Permissions-Policy (mic=self for opt-in STT).
-- Tests added: `prompts.test.ts`, `aiSchema.test.ts`.
-- **Fixed real safety-filter gaps** in `safety.ts` (the committed `safety.test.ts` had never been run):
-  digit-attached doses (`5mg`), inflected "abused", and category mis-attribution. `UNSAFE_PATTERNS` rewritten.
+- **All 77 vitest tests pass; `tsc --noEmit` clean; `eslint` clean (0 errors, 0 warnings);
+  prettier clean.**
+- `npx next build` succeeds with 0 errors, 0 warnings (Turbopack workspace-root warning fixed).
+- Two-agent parallel split (backend this thread, UI a separate agent) is holding: disjoint file
+  ownership, coordinating live through `docs/COORDINATION.md`.
 
-### UI (committed by parallel agent `2ea7c74`)
-- Pages: home, triage, craving, emergency, crisis, scripts, safety, companion, onboarding, learn.
-- `src/components/ThunaApp.tsx` (~1100 lines) + `AppShell.tsx`, `src/hooks/useAi.ts`, `useSpeech.ts`,
-  `src/i18n/index.tsx`, `src/providers/AppProvider.tsx`, rewritten `globals.css` + `layout.tsx`.
-- **Contract seam VERIFIED:** `useAi.ts` matches `/api/ai` exactly (request fields, 500-cap,
-  `{text,crisis,blocked}`, error codes). Should work end-to-end once a key is set.
+### Backend / integration (this thread, committed)
+- `src/lib/aiSchema.ts`, `src/lib/gemini.ts`, `src/app/api/ai/route.ts`, `next.config.ts` — all
+  from the prior session, unchanged this session except the `turbopack.root` addition.
+- `docs/COORDINATION.md` — new. Live two-way log with the UI agent; contract frozen and copied
+  in. Current `STATUS: clear`.
+- `README.md` — new. Overview, hackathon alignment, setup, env, architecture, safety/triage
+  model, data-use & consent, accessibility, security. Passed through the humanizer skill.
+- `.env.local` — created locally (gitignored), holds the real key from AI Studio's `Promptwars`
+  project. Same key already set in Vercel (Preview + Production) by the user directly.
 
-## NOT done yet (next session — in priority order)
-1. `npx next build` — confirm the whole app (UI + route + CSP) compiles under Next 16. Fix any errors.
-2. Add `GEMINI_API_KEY` to `.env.local`; `npm run dev`; smoke-test every P0 journey in Chrome
-   (triage → craving AI script; unwell → 108; self-harm → 14416; caregiver; companion chat; safety tools;
-   EN↔ML switch; tap-only). Verify `useSpeech` TTS + crisis banner.
-3. Read `docs/UI_HANDOFF.md` (added by the UI agent) — reconcile any notes/assumptions.
-4. `README.md` — overview, alignment, setup, env, architecture, **safety/triage model, data-use &
-   consent notes**, accessibility & security. (DoD item, not started.)
-5. Push branch `ui` (or merge to `main`) → Vercel; add `GEMINI_API_KEY` in project env; verify live.
+### The Gemini quota issue (read before touching this again)
+`/api/ai`'s error handling is confirmed correct: on any provider failure it returns the
+contracted `502 {"error":"ai_unavailable"}`, nothing leaks, nothing crashes. The problem is one
+level up: calling Gemini directly with the real key throws a `429` with
+`limit: 0` on `generate_content_free_tier_requests` for the `Promptwars` GCP project
+(972592820181). That project has no free-tier quota provisioned. This is **not fixable in
+code**. Two paths forward, both need the user:
+1. Generate a fresh key via aistudio.google.com/apikey using "Create API key in **new**
+   project" instead of attaching to the existing `Promptwars` project.
+2. If that also 429s with `limit: 0`, check free-tier eligibility at
+   ai.google.dev/gemini-api/docs/rate-limits for this Google account.
+User also floated swapping to an OpenAI/GPT key as a fallback; flagged as a bad idea given this
+is explicitly a Google for Developers hackathon and the submission form asks which Gen AI
+service was used. Only worth reconsidering if Gemini is provably unfixable before the deadline.
+
+An earlier UI report of a raw `HTTP 500` from `/api/ai` was traced to a stale `next dev` process
+squatting on port 3000 from an earlier session, not this route. Logged and acknowledged in
+`docs/COORDINATION.md`.
+
+### UI (parallel agent, branch `ui`, own commits)
+- Commit `2ea7c74` (full client build) + `d57678d` (safety-routing + tap-access fixes, made
+  after reading `docs/COORDINATION.md`). UI is using a mocked-200 response path for smoke
+  testing while the live key is blocked, which is a legitimate substitute per the coordination
+  log.
+
+## NOT done yet
+1. **Get a working `GEMINI_API_KEY`** (see above) — everything else in the AI path is verified
+   and waiting on this.
+2. Once the key works: re-run the local end-to-end smoke test for all 4 modes
+   (coping/script/companion/education) + crisis + blocked flags with real model output (not
+   just the 502 path, which is already confirmed).
+3. Update the Vercel env var with the working key (`vercel env rm` + `vercel env add`, since a
+   non-working key is already set there).
+4. Push branch `ui` to `origin` (github.com/Nivish-21/promptwars-thuna) — code-ready now, will
+   do this pass regardless of the key blocker per user instruction.
+5. Verify the live Vercel URL once the key + push are both in place.
 
 ## Watch-items / gotchas
-- **`GEMINI_API_KEY` is required** for the AI route (`.env.local` + Vercel). Without it the route returns 502.
-- `.gitignore` `.env*` also ignores `.env.example` → it was force-added once. Consider a `!.env.example` exception.
-- `AGENTS.md` + `CLAUDE.md` are still UNTRACKED (predate this work) — user's call whether to commit.
-- An earlier interrupted `npm install` left truncated native binaries; a clean reinstall fixed it. If
-  vitest/rolldown ever errors with "load command content extends beyond end of file", `rm -rf node_modules
-  package-lock.json && npm install`.
-- Malayalam TTS voice may be absent → text always shown. Demo in Chrome. Free-tier Gemini trains on inputs —
+- `.gitignore` `.env*` also ignores `.env.example` → it was force-added once. Consider a
+  `!.env.example` exception (not yet done, low priority).
+- `AGENTS.md` + `CLAUDE.md` are still UNTRACKED (predate this work) — user's call whether to
+  commit.
+- Malayalam TTS voice may be absent → text always shown. Free-tier Gemini may train on inputs;
   only non-identifying situation text is sent; safety plan/contacts never leave the device.
+- Port 3000 can be squatted by a stale `next dev` process across sessions — always check
+  `lsof -i :3000` or read the actual `next dev` startup log for the real port before testing
+  `/api/ai` manually.
 
-## Locked decisions (unchanged)
-Next.js 16 + TS strict + Tailwind v4; Gemini 2.0 Flash server-side, data-minimised; all 4 AI modes exposed
-(each passes guardrails + output filter); `/api/ai` non-streaming JSON (UI fakes typewriter reveal);
-localStorage only; Vercel. Parallel two-agent split with disjoint file ownership; deps installed once by backend.
+## Locked decisions (unchanged from prior sessions)
+Next.js 16 + TS strict + Tailwind v4; Gemini 2.0 Flash server-side, data-minimised; all 4 AI
+modes exposed; `/api/ai` non-streaming JSON; localStorage only; Vercel. Parallel two-agent split
+with disjoint file ownership, coordinating through `docs/COORDINATION.md` this session.
