@@ -14,7 +14,12 @@ import "server-only";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import type { PromptPair } from "./prompts";
 
-const MODEL = "gemini-2.0-flash";
+// gemini-2.0-flash and several newer "-latest" aliases (e.g. gemini-flash-latest,
+// which currently resolves to gemini-3.6-flash) either have zero free-tier quota on
+// a new project or spend most of MAX_OUTPUT_TOKENS on internal "thinking" tokens,
+// truncating the visible reply. gemini-3.5-flash-lite verified working: full
+// on-budget output, no separate thinking-token allocation, free tier available.
+const MODEL = "gemini-3.5-flash-lite";
 const MAX_OUTPUT_TOKENS = 300;
 const TEMPERATURE = 0.7;
 
