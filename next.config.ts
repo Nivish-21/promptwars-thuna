@@ -38,6 +38,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Pin the workspace root: a stray lockfile in the parent directory otherwise
+  // makes Turbopack infer /Users/nivish as the root instead of this project.
+  turbopack: {
+    root: __dirname,
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
