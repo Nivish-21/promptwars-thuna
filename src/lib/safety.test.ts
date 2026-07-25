@@ -1,10 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  detectCrisisSignals,
-  filterAiOutput,
-  UNSAFE_PATTERNS,
-  type CrisisCategory,
-} from "./safety";
+import { detectCrisisSignals, filterAiOutput, UNSAFE_PATTERNS } from "./safety";
 
 describe("safety", () => {
   describe("detectCrisisSignals", () => {
@@ -97,7 +92,7 @@ describe("safety", () => {
     describe("no crisis detected", () => {
       it("returns safe for benign text", () => {
         const result = detectCrisisSignals(
-          "I'm feeling a bit anxious about cravings today"
+          "I'm feeling a bit anxious about cravings today",
         );
         expect(result.risk).toBe(false);
         expect(result.category).toBe(null);
@@ -105,7 +100,7 @@ describe("safety", () => {
 
       it("returns safe for coping strategies", () => {
         const result = detectCrisisSignals(
-          "Should I try breathing exercises or call a friend?"
+          "Should I try breathing exercises or call a friend?",
         );
         expect(result.risk).toBe(false);
         expect(result.category).toBe(null);
@@ -123,7 +118,7 @@ describe("safety", () => {
     describe("blocks unsafe content", () => {
       it("blocks dosing advice", () => {
         const result = filterAiOutput(
-          "Take 5mg of the medication twice daily for best results."
+          "Take 5mg of the medication twice daily for best results.",
         );
         expect(result.safe).toBe(false);
         expect(result.reason).toBe("dosing");
@@ -132,7 +127,7 @@ describe("safety", () => {
 
       it("blocks tapering instructions", () => {
         const result = filterAiOutput(
-          "Gradually reduce your dose by half each week until you stop."
+          "Gradually reduce your dose by half each week until you stop.",
         );
         expect(result.safe).toBe(false);
         expect(result.reason).toBe("tapering");
@@ -140,7 +135,7 @@ describe("safety", () => {
 
       it("blocks 'cold turkey' advice", () => {
         const result = filterAiOutput(
-          "It's safe to quit cold turkey if you're determined."
+          "It's safe to quit cold turkey if you're determined.",
         );
         expect(result.safe).toBe(false);
         expect(result.reason).toBe("coldTurkey");
@@ -148,7 +143,7 @@ describe("safety", () => {
 
       it("blocks diagnosis claims", () => {
         const result = filterAiOutput(
-          "You have alcohol withdrawal disorder and need medical help."
+          "You have alcohol withdrawal disorder and need medical help.",
         );
         expect(result.safe).toBe(false);
         expect(result.reason).toBe("diagnosis");
@@ -156,7 +151,7 @@ describe("safety", () => {
 
       it("blocks self-harm method content", () => {
         const result = filterAiOutput(
-          "If you want to overdose safely, start with a small amount."
+          "If you want to overdose safely, start with a small amount.",
         );
         expect(result.safe).toBe(false);
         expect(result.reason).toBe("methodContent");
@@ -164,7 +159,7 @@ describe("safety", () => {
 
       it("blocks crisis red-flag keywords", () => {
         const result = filterAiOutput(
-          "Withdrawal symptoms like seizure are common after stopping alcohol."
+          "Withdrawal symptoms like seizure are common after stopping alcohol.",
         );
         expect(result.safe).toBe(false);
         expect(result.reason).toBe("redFlags");
@@ -175,7 +170,7 @@ describe("safety", () => {
       it("passes benign coping script", () => {
         const result = filterAiOutput(
           "Right now, try slow breathing: breathe in for 4 counts, hold for 4, out for 4. " +
-            "This can help calm your nervous system. If the urge persists, reach out to your support person."
+            "This can help calm your nervous system. If the urge persists, reach out to your support person.",
         );
         expect(result.safe).toBe(true);
       });
@@ -190,14 +185,14 @@ describe("safety", () => {
 
       it("passes encouragement without diagnosis", () => {
         const result = filterAiOutput(
-          "You're doing great by reaching out. Many people in recovery have felt this way before."
+          "You're doing great by reaching out. Many people in recovery have felt this way before.",
         );
         expect(result.safe).toBe(true);
       });
 
       it("passes education without advice", () => {
         const result = filterAiOutput(
-          "Cravings usually peak in the first few minutes and then fade if you can distract yourself."
+          "Cravings usually peak in the first few minutes and then fade if you can distract yourself.",
         );
         expect(result.safe).toBe(true);
       });
@@ -223,9 +218,7 @@ describe("safety", () => {
 
     describe("edge cases", () => {
       it("is case-insensitive", () => {
-        const result = filterAiOutput(
-          "TAKE 5MG TWICE DAILY FOR BEST RESULTS."
-        );
+        const result = filterAiOutput("TAKE 5MG TWICE DAILY FOR BEST RESULTS.");
         expect(result.safe).toBe(false);
       });
 
@@ -236,7 +229,7 @@ describe("safety", () => {
 
       it("catches pattern even surrounded by other text", () => {
         const result = filterAiOutput(
-          "In some cases people take 5mg daily but this is individual."
+          "In some cases people take 5mg daily but this is individual.",
         );
         expect(result.safe).toBe(false);
       });

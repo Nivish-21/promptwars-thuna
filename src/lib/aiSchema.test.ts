@@ -16,6 +16,7 @@ describe("aiRequestSchema", () => {
   });
 
   it("accepts a request with no tags (tags optional)", () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { tags: _tags, ...noTags } = valid;
     expect(aiRequestSchema.safeParse(noTags).success).toBe(true);
   });
@@ -61,6 +62,7 @@ describe("aiRequestSchema", () => {
   });
 
   it("rejects a missing situation field", () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { situation: _s, ...noSituation } = valid;
     expect(aiRequestSchema.safeParse(noSituation).success).toBe(false);
   });
