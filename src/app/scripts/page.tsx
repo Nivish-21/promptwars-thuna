@@ -1,5 +1,10 @@
-import { ThunaApp } from "../../components/ThunaApp";
+import { AppShell } from "../../components/AppShell";
+import { ScriptsScreen } from "../../components/screens/ScriptsScreen";
 
 export default function ScriptsPage() {
-  return <ThunaApp screen="scripts" />;
+  return (
+    <AppShell>
+      <ScriptsScreen />
+    </AppShell>
+  );
 }

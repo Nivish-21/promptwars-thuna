@@ -1,5 +1,10 @@
-import { ThunaApp } from "../../components/ThunaApp";
+import { AppShell } from "../../components/AppShell";
+import { TriageScreen } from "../../components/screens/TriageScreen";
 
 export default function TriagePage() {
-  return <ThunaApp screen="triage" />;
+  return (
+    <AppShell>
+      <TriageScreen />
+    </AppShell>
+  );
 }

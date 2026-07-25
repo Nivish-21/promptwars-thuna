@@ -1,5 +1,10 @@
-import { ThunaApp } from "../../components/ThunaApp";
+import { AppShell } from "../../components/AppShell";
+import { LearnScreen } from "../../components/screens/LearnScreen";
 
 export default function LearnPage() {
-  return <ThunaApp screen="learn" />;
+  return (
+    <AppShell>
+      <LearnScreen />
+    </AppShell>
+  );
 }

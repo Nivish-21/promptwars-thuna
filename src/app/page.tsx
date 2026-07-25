@@ -1,5 +1,10 @@
-import { ThunaApp } from "../components/ThunaApp";
+import { AppShell } from "../components/AppShell";
+import { HomeScreen } from "../components/screens/HomeScreen";
 
 export default function HomePage() {
-  return <ThunaApp screen="home" />;
+  return (
+    <AppShell>
+      <HomeScreen />
+    </AppShell>
+  );
 }

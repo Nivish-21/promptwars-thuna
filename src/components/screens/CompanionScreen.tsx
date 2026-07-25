@@ -6,7 +6,10 @@ import { useSpeech } from "../../hooks/useSpeech";
 import type { Language } from "../../i18n";
 import { useAppContext } from "../../providers/AppProvider";
 
-const words: Record<Language, Record<"listening" | "copy" | "copied", string>> = {
+const words: Record<
+  Language,
+  Record<"listening" | "copy" | "copied", string>
+> = {
   en: {
     listening: "Listen",
     copy: "Copy",

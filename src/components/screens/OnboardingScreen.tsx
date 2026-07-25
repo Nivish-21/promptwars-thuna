@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { type TrustedContact, useAppContext } from "../../providers/AppProvider";
+import {
+  type TrustedContact,
+  useAppContext,
+} from "../../providers/AppProvider";
 
 function ActionButton({
   children,

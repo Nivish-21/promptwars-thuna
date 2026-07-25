@@ -1,5 +1,10 @@
-import { ThunaApp } from "../../components/ThunaApp";
+import { AppShell } from "../../components/AppShell";
+import { CravingScreen } from "../../components/screens/CravingScreen";
 
 export default function CravingPage() {
-  return <ThunaApp screen="craving" />;
+  return (
+    <AppShell>
+      <CravingScreen />
+    </AppShell>
+  );
 }
