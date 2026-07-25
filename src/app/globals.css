@@ -58,7 +58,7 @@ textarea:focus-visible {
   background: white;
 }
 .segmented button {
-  min-height: 44px;
+  min-height: 56px;
   border: 0;
   border-right: 1px solid var(--ink);
   background: transparent;
@@ -73,7 +73,7 @@ textarea:focus-visible {
   color: white;
 }
 .nav-link {
-  min-height: 46px;
+  min-height: 56px;
   display: inline-flex;
   align-items: center;
   padding: 0.5rem 0.75rem;
@@ -289,7 +289,7 @@ p {
   margin: 1.5rem 0;
 }
 .chip {
-  min-height: 48px;
+  min-height: 56px;
   border: 2px solid var(--ink);
   background: var(--cream);
   padding: 0.5rem 0.75rem;

@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -62,11 +63,12 @@ const STORAGE_KEY = "thuna-app-state-v1";
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<PersistedAppState>(initialState);
   const [hasLoaded, setHasLoaded] = useState(false);
+  const hasInteracted = useRef(false);
 
   useEffect(() => {
     const loadState = window.setTimeout(() => {
       const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) {
+      if (saved && !hasInteracted.current) {
         try {
           setState((current) => ({
             ...current,
@@ -90,12 +92,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppContextValue>(
     () => ({
       ...state,
-      setRole: (role) => setState((current) => ({ ...current, role })),
-      setLang: (lang) => setState((current) => ({ ...current, lang })),
-      setConsented: (consented) =>
-        setState((current) => ({ ...current, consented })),
-      saveSafetyPlan: (safetyPlan, contacts) =>
-        setState((current) => ({ ...current, safetyPlan, contacts })),
+      setRole: (role) => {
+        hasInteracted.current = true;
+        setState((current) => ({ ...current, role }));
+      },
+      setLang: (lang) => {
+        hasInteracted.current = true;
+        setState((current) => ({ ...current, lang }));
+      },
+      setConsented: (consented) => {
+        hasInteracted.current = true;
+        setState((current) => ({ ...current, consented }));
+      },
+      saveSafetyPlan: (safetyPlan, contacts) => {
+        hasInteracted.current = true;
+        setState((current) => ({ ...current, safetyPlan, contacts }));
+      },
     }),
     [state],
   );

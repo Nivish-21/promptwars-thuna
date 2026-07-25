@@ -24,6 +24,7 @@ type Screen =
   | "craving"
   | "emergency"
   | "crisis"
+  | "unsafe"
   | "scripts"
   | "companion"
   | "safety"
@@ -263,7 +264,7 @@ function Triage() {
         craving: "craving",
         medical: "emergency",
         selfharm: "crisis",
-        unsafe: "crisis",
+        unsafe: "unsafe",
         support: "scripts",
       };
       router.push(`/${routes[outcome]}`);
@@ -401,10 +402,20 @@ function Craving() {
   );
 }
 
-function Emergency({ crisis = false }: { crisis?: boolean }) {
+function Emergency({
+  crisis = false,
+  unsafe = false,
+}: {
+  crisis?: boolean;
+  unsafe?: boolean;
+}) {
   const { contacts, lang } = useAppContext();
-  const tier: HelplineTier = crisis ? "crisis" : "medical";
-  const title = crisis
+  const tier: HelplineTier = crisis ? "crisis" : unsafe ? "safety" : "medical";
+  const title = unsafe
+    ? lang === "ml"
+      ? "ഇപ്പോൾ സുരക്ഷിതമായ ഒരു സ്ഥലത്തേക്ക് പോകുക."
+      : "Move to a safer place now."
+    : crisis
     ? lang === "ml"
       ? "നിങ്ങൾ ഒറ്റയ്ക്കല്ല."
       : "You are not alone."
@@ -414,11 +425,15 @@ function Emergency({ crisis = false }: { crisis?: boolean }) {
   return (
     <section className="narrow-panel emergency-panel">
       <p className="eyebrow">
-        {crisis ? "Crisis support" : "Medical emergency"}
+        {unsafe ? "Immediate safety" : crisis ? "Crisis support" : "Medical emergency"}
       </p>
       <h1>{title}</h1>
       <p>
-        {crisis
+        {unsafe
+          ? lang === "ml"
+            ? "ആരെങ്കിലും അപകടത്തിലാണെങ്കിൽ 112 വിളിക്കുക. സ്ത്രീകൾക്കും കുട്ടികൾക്കും ഉടൻ സഹായം ലഭ്യമാണ്."
+            : "If anyone is at risk of harm, call 112 now. Women and children can also get immediate support below."
+          : crisis
           ? lang === "ml"
             ? "ഇപ്പോൾ ഒരു പരിശീലനം ലഭിച്ച വ്യക്തിയെയോ വിശ്വസ്ത വ്യക്തിയെയോ ബന്ധപ്പെടുക."
             : "Contact a trained person or someone you trust right now."
@@ -427,6 +442,14 @@ function Emergency({ crisis = false }: { crisis?: boolean }) {
             : "For trouble breathing, chest pain, seizures, severe shaking, overheating, or confusion, get help now."}
       </p>
       <div className="call-grid">
+        {unsafe ? (
+          <CallCard
+            number="112"
+            label={lang === "ml" ? "അടിയന്തര സുരക്ഷയും പോലീസ്" : "Emergency safety & police"}
+            note={lang === "ml" ? "ഉടനടി അപകടം അല്ലെങ്കിൽ അക്രമം" : "Immediate danger or violence"}
+            urgent
+          />
+        ) : null}
         {helplinesForTier(tier).map((line) => (
           <CallCard
             key={line.number}
@@ -1081,6 +1104,7 @@ export function ThunaApp({ screen }: { screen: Screen }) {
     craving: <Craving />,
     emergency: <Emergency />,
     crisis: <Emergency crisis />,
+    unsafe: <Emergency unsafe />,
     scripts: <Scripts />,
     companion: <Companion />,
     safety: <Safety />,

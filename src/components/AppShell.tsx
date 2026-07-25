@@ -11,6 +11,7 @@ const navigation = [
   ["/companion", "Companion"],
   ["/safety", "Safety"],
   ["/learn", "Learn"],
+  ["/onboarding", "Setup"],
 ] as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -85,6 +86,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     Companion: "സഹായി",
                     Safety: "സുരക്ഷ",
                     Learn: "പഠിക്കുക",
+                    Setup: "സജ്ജീകരണം",
                   }[label] ?? label)
                 : label}
             </Link>
