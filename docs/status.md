@@ -78,3 +78,37 @@ squatting on port 3000 from an earlier session, not this route. Logged and ackno
 Next.js 16 + TS strict + Tailwind v4; Gemini 2.0 Flash server-side, data-minimised; all 4 AI
 modes exposed; `/api/ai` non-streaming JSON; localStorage only; Vercel. Parallel two-agent split
 with disjoint file ownership, coordinating through `docs/COORDINATION.md` this session.
+
+---
+
+## CURRENT STATUS — 2026-07-25, post-submission (supersedes everything above)
+
+Everything above is historical (pre-deploy-fix). Submission is in. Live app and `origin/main`
+are both current and match.
+
+- **`origin/main` = `bdc9307`.** Live URL (`promptwars-ruby-psi.vercel.app`) verified serving
+  this exact commit (fetched the deployed JS bundle to confirm, not just a green deploy log).
+- **Final eval score: 92.19 → 94.01** after the ThunaApp monolith split (see changelog "Final
+  submission sprint").
+- **Model in use:** `gemini-3.5-flash-lite` (not `gemini-2.0-flash` as the locked-decisions
+  line above still says — that line is stale, kept for history).
+- **Architecture:** `src/components/ThunaApp.tsx` (the 1115-line monolith) no longer exists.
+  Every route imports its own screen component directly from `src/components/screens/`.
+- **Malayalam TTS fix (commit `bdc9307`):** `useSpeech` now detects real per-language voice
+  availability instead of assuming `ml-IN` works; UI shows an honest fallback note when no
+  Malayalam voice is installed, rather than mispronouncing text in the wrong voice. See
+  changelog "Malayalam TTS honesty fix" for detail.
+
+### Outstanding — not done yet
+1. **Rotate the Gemini API key.** It was committed into local git history (`docs/status.md` in
+   commit `a1a31d9`, dropped before it reached GitHub) and also sits in `git stash@{0}`. It
+   never reached GitHub, but it is a live key and must be rotated in AI Studio, then updated in
+   `.env.local` and Vercel.
+2. **Clean the stash.** `git stash list` still holds `stash@{0}` containing the leaked key
+   (`git stash show -p stash@{0} | grep` confirmed 2 matches). Drop it after rotation
+   (`git stash drop stash@{0}`) — don't drop it before rotating, in case anything else useful
+   is in there; check first.
+3. `docs/CODEX_BRIEF.md` and `AGENTS.md`/`CLAUDE.md` remain untracked — user's call whether to
+   commit.
+4. `docs/COORDINATION.md` (the two-agent coordination bus) is now stale/no longer needed —
+   fine to leave as historical record, not blocking anything.
