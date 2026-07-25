@@ -1,5 +1,10 @@
-import { ThunaApp } from "../../components/ThunaApp";
+import { AppShell } from "../../components/AppShell";
+import { OnboardingScreen } from "../../components/screens/OnboardingScreen";
 
 export default function OnboardingPage() {
-  return <ThunaApp screen="onboarding" />;
+  return (
+    <AppShell>
+      <OnboardingScreen />
+    </AppShell>
+  );
 }
