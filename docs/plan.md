@@ -81,4 +81,34 @@ flows → hardening → deploy. P1 items only if buffer remains.
 6. Show: no keyboard used; API key server-side; **safety plan never sent to AI**; consent notice.
 
 ---
-Status: PLAN v2 (post panel review) — awaiting approval to execute. No app code written yet.
+
+## Phase 3–6 execution — PARALLEL SPLIT (added after review, this session)
+
+Two agents, **disjoint file ownership**, single seam = `POST /api/ai` JSON contract.
+Deps installed once by the backend thread to kill the `package.json` race; the UI agent
+must NOT run `npm install`.
+
+**Backend / safety / security (this thread):**
+- [x] Install all deps (backend + UI set) + `vitest.config.ts` + `.env.example` — unblocks UI agent
+- [x] `src/lib/aiSchema.ts` — zod request schema (security boundary) + `AiResponse` type
+- [x] `src/lib/gemini.ts` — `server-only` Gemini 2.0 Flash client, `generate()` helper
+- [x] `src/app/api/ai/route.ts` — POST: rate-limit → zod → crisis-detect → buildPrompt → generate → filter
+- [x] `next.config.ts` — CSP (connect-src 'self'; AI is server-proxied) + XFO/nosniff/referrer/HSTS/permissions
+- [x] Tests: `prompts.test.ts` + `aiSchema.test.ts` (+ existing triage 18, safety 30 kept green)
+- [ ] README (safety/triage model, data-use & consent, a11y, security) — backend drafts
+- [ ] Integrate UI branch, smoke-test live on Vercel
+
+**UI / client (second agent — branch `ui`, brief handed to user):**
+- [ ] Providers (i18n, app context, `useSpeech`), app shell, home, triage gate
+- [ ] Craving flow, emergency/crisis screens, scripts, safety tools, onboarding/consent
+- [ ] Companion Chat (`mode:"companion"`) — PROMOTED to core, headline GenAI surface
+- [ ] Education Q&A (`mode:"education"`) if time remains
+
+**Decisions locked this session:**
+- Backend exposes ALL 4 AI modes (coping/script/companion/education); each passes guardrails + output filter.
+- `/api/ai` is non-streaming JSON for reliability; UI fakes a client-side typewriter reveal for "live AI" feel.
+- Testing NOT downscoped (reviewer suggested triage-only): triage + safety suites are already green =
+  banked rubric points; only cheap new pure-function tests added.
+
+---
+Status: PLAN v2 (post panel review) — Phases 0–2 shipped; Phase 3–6 in progress via parallel split.

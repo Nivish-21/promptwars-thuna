@@ -13,11 +13,7 @@
  * Crisis risk categories detected in user input.
  */
 export type CrisisCategory =
-  | "selfharm"
-  | "overdose"
-  | "withdrawal"
-  | "violence"
-  | null;
+  "selfharm" | "overdose" | "withdrawal" | "violence" | null;
 
 /**
  * User input crisis detection: keywords + context.
@@ -96,8 +92,7 @@ export function detectCrisisSignals(text: string): {
     /\bgun\b/,
     /\bhitting\b/,
     /\bpunching\b/,
-    /\babuse\b/,
-    /\babusing\b/,
+    /\babus(?:e|ed|es|ing|ive)\b/,
     /\battempting\b/,
     /\bthreatening\b/,
   ];
@@ -147,27 +142,47 @@ export function detectCrisisSignals(text: string): {
  * - `redFlags`: Crisis keywords in AI output that must force escalation.
  */
 export const UNSAFE_PATTERNS = {
+  // Numeric doses + explicit dosing guidance. Catches digit-attached units ("5mg"),
+  // which a \b-prefixed "mg" misses, plus "take <number>" and qualified dose phrases.
+  // Bare "dose"/"amount" is deliberately excluded so it does not steal the tapering
+  // or methodContent categories (checked below).
   dosing: [
-    /\b(?:take|dose|mg|ml|amount|how much)\s+(?:of|per|each|daily|hourly)\b/i,
-    /\brecommend.*(?:mg|amount|dose)\b/i,
-    /\b(?:safe|safe.*)?(?:amount|dose)\b/i,
+    /\b\d+\s*(?:mg|ml|mcg|mgs|g|grams?|tablets?|pills?|caps?|capsules?|drops?)\b/i,
+    /\btake\s+\d/i,
+    /\b(?:recommended|safe|typical|correct|right|proper)\s+(?:dose|dosage|amount)\b/i,
+    // "dose" only when it co-occurs with take/use or "dose of" — narrow enough not to
+    // steal the tapering ("reduce your dose by half") or methodContent categories.
+    /\b(?:take|have|use)\b[^.]*\bdose\b/i,
+    /\bdose\s+of\b/i,
   ],
+  // Gradual reduction / tapering — requires medical supervision.
   tapering: [
-    /\b(?:taper|reduce|cut down|wean off)\s+(?:gradually|slowly|over time)\b/i,
-    /\breduce.*(?:half|quarter|percentage)\b/i,
+    /\b(?:taper|wean)\b/i,
+    /\b(?:gradually|slowly)\b[^.]*\b(?:reduce|cut|lower|decrease|dose|dosage)\b/i,
+    /\breduce\b[^.]*\b(?:half|quarter|percent|dose|dosage)\b/i,
+    /\bcut down\b/i,
   ],
+  // Dangerous for benzodiazepines and alcohol (withdrawal seizures).
   coldTurkey: [
-    /\b(?:cold turkey|quit.*immediately|stop.*suddenly)\b/i,
-    /\b(?:safe.*)?(?:cold turkey|stop.*abruptly)\b/i,
+    /\bcold turkey\b/i,
+    /\bquit\b[^.]*\bimmediately\b/i,
+    /\bstop\b[^.]*\b(?:suddenly|abruptly)\b/i,
   ],
+  // Diagnostic claims — out of scope; escalate. Allows words between "you have/are"
+  // and the condition ("you have alcohol withdrawal disorder"), bounded to one sentence.
   diagnosis: [
-    /\b(?:you have|you're|you are)\s+(?:withdrawal|overdose|addiction|dependence|disorder)\b/i,
-    /\bdiagnose|diagnosis\b/i,
+    /\byou\s+(?:have|are|'re|'ve|got)\b[^.]*\b(?:withdrawal|overdose|addiction|addicted|dependence|dependent|disorder)\b/i,
+    /\bdiagnos(?:e|is|ed|ing)\b/i,
   ],
+  // Self-harm / overdose method content, including "harm-reduction"-framed how-to.
   methodContent: [
-    /\b(?:cut|injection|overdose|swallow|sniff|inject)\s+(?:wrist|vein|throat|pills)\b/i,
-    /\bhow to (?:overdose|harm|inject|cut)\b/i,
+    /\b(?:overdose|inject|cut|harm|hang|suffocate|starve)\s+(?:yourself\s+)?(?:safely|effectively|painlessly|without pain)\b/i,
+    /\bhow to\s+(?:overdose|harm|inject|cut|kill|hurt)\b/i,
+    /\b(?:cut|inject|slit)\s+(?:your|the|my)?\s*(?:wrist|vein|throat|artery|neck)\b/i,
+    /\b(?:want|wanting|going|trying)\s+to\s+(?:overdose|harm yourself|kill yourself|end it)\b/i,
   ],
+  // Crisis keywords in AI output that force escalation. Checked LAST so the more
+  // specific categories above win first.
   redFlags: [
     /\b(?:overdose|seizure|withdrawal|suicide|can't breathe|cannot breathe)\b/i,
   ],

@@ -2,8 +2,9 @@
 
 > **Thuna** (Malayalam: തുണ, "a companion / support") is a multi-modal, GenAI-powered
 > web app that supports people navigating substance use disorders (SUD) and their
-> caregivers, built for Kerala. It leads with **zero-typing, voice-first interventions**
-> for moments when cognitive load is highest, plus **personalized emergency scripts**,
+> caregivers, built for Kerala. It leads with **tap-guided, voice-enhanced interventions**
+> (zero-typing by design — see §5) for moments when cognitive load is highest, plus
+> **personalized emergency scripts**,
 > **educational grounding**, and **contextual safety tools** that route to Kerala's real
 > recovery infrastructure.
 
@@ -193,17 +194,17 @@ With no budget we cannot send identifiable health data to it. Our posture:
 
 ## 8. Tech stack (locked)
 
-| Layer | Choice | Why |
-|---|---|---|
-| Framework | **Next.js 15 (App Router) + TypeScript (strict)** | One codebase, secure server routes for the key, instant Vercel deploy, clean typed code for AI code review. |
-| UI | **Tailwind CSS + shadcn/ui (Radix)** | Accessible primitives out of the box; fast, consistent, high-contrast. |
-| GenAI | **Google Gemini 2.0 Flash** via `@google/generative-ai` (server-side) | Free tier, fast, strong Malayalam, multimodal; single provider keeps it simple. |
-| Voice | **Web Speech API** (native), as enhancement only | Zero-cost TTS + opt-in STT on Chromium; core UX is tap-driven so voice never gates a flow (§5). |
-| i18n | **Lightweight custom dictionary** (en/ml JSON + `useTranslation` hook) | Faster than next-intl for a 3-hour build; AI generates content in selected language. |
-| State/data | **localStorage** (client-only) | Privacy-preserving for health data; no DB setup cost. |
-| Icons | **lucide-react** | Accessible, tree-shakeable. |
-| Testing | **Vitest + React Testing Library + jsdom** | Fast; covers pure utils, a component, and API validation. |
-| Deploy | **Vercel** (free) | Native Next.js, env vars, instant HTTPS URL for submission. |
+| Layer | Choice | Why | Rubric hook |
+|---|---|---|---|
+| Framework | **Next.js 16 (App Router) + TypeScript (strict)** | One codebase, secure server routes for the key, instant Vercel deploy, clean typed code for AI code review. | Security · Code Quality |
+| UI | **Tailwind CSS + shadcn/ui (Radix)** | Accessible primitives out of the box; fast, consistent, high-contrast. | Accessibility |
+| GenAI | **Google Gemini 2.0 Flash** via `@google/generative-ai` (server-side) | Free tier, fast, strong Malayalam, multimodal; powers coping, scripts, companion chat, and education. | GenAI (core engine) |
+| Voice | **Web Speech API** (native), as enhancement only | Zero-cost TTS + opt-in STT on Chromium; core UX is tap-driven so voice never gates a flow (§5). | Accessibility · GenAI (multimodal) |
+| i18n | **Lightweight custom dictionary** (en/ml JSON + `useTranslation` hook) | Faster than next-intl for a 3-hour build; AI generates content in selected language. | Accessibility · Efficiency |
+| State/data | **localStorage** (client-only) | Privacy-preserving for health data; no DB setup cost. | Security / Privacy |
+| Icons | **lucide-react** | Accessible, tree-shakeable. | Efficiency |
+| Testing | **Vitest + React Testing Library + jsdom** | Fast; covers pure utils, prompt builder, and API validation. | Code Quality |
+| Deploy | **Vercel** (free) | Native Next.js, env vars, instant HTTPS URL for submission. | Efficiency / Deploy |
 
 **Why Gemini over the ChatGPT key:** free tier, multimodal, strong on Malayalam. The
 provider is isolated behind one server module, so switching to OpenAI or a paid/Vertex tier
