@@ -1,34 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { AppProvider } from "../providers/AppProvider";
 
 export const metadata: Metadata = {
-  title: "Thuna (തുണ) — Recovery & prevention companion for Kerala",
+  title: "Thuna (തുണ) — Recovery support for Kerala",
   description:
-    "A voice-first, zero-typing companion for people navigating substance use and their families. Built for Kerala. Not a medical service.",
+    "A bilingual, tap-first recovery-support companion for Kerala. Not a medical service.",
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html data-scroll-behavior="smooth" lang="en">
+      <body>
+        <AppProvider>{children}</AppProvider>
+      </body>
     </html>
   );
 }
