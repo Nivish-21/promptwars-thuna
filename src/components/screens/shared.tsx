@@ -71,7 +71,7 @@ export function CallCard({
 
 export function ResponseTools({ text }: { text: string }) {
   const { lang } = useAppContext();
-  const { speak, stopSpeaking, isSpeaking } = useSpeech(lang);
+  const { speak, stopSpeaking, isSpeaking, ttsAvailable } = useSpeech(lang);
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -83,10 +83,20 @@ export function ResponseTools({ text }: { text: string }) {
     }
   };
   return (
-    <div className="flex flex-wrap gap-2">
-      <ActionButton onClick={() => (isSpeaking ? stopSpeaking() : speak(text))}>
-        {isSpeaking ? "Stop" : words[lang].listening}
-      </ActionButton>
+    <div className="flex flex-wrap items-center gap-2">
+      {ttsAvailable ? (
+        <ActionButton
+          onClick={() => (isSpeaking ? stopSpeaking() : speak(text))}
+        >
+          {isSpeaking ? "Stop" : words[lang].listening}
+        </ActionButton>
+      ) : (
+        <p className="small-note">
+          {lang === "ml"
+            ? "ഈ ഉപകരണത്തിൽ മലയാളം ശബ്ദം ലഭ്യമല്ല."
+            : "Spoken playback isn't available in this language on this device."}
+        </p>
+      )}
       <ActionButton className="button-secondary" onClick={copy}>
         {copied ? words[lang].copied : words[lang].copy}
       </ActionButton>

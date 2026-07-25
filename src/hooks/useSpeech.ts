@@ -21,18 +21,37 @@ type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
 export function useSpeech(lang: "en" | "ml") {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const speechAvailable =
     typeof window !== "undefined" && "speechSynthesis" in window;
 
   useEffect(() => {
-    return () => window.speechSynthesis?.cancel();
-  }, []);
+    if (!speechAvailable) return;
+    const loadVoices = () => setVoices(window.speechSynthesis.getVoices());
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+    return () => {
+      window.speechSynthesis.onvoiceschanged = null;
+      window.speechSynthesis.cancel();
+    };
+  }, [speechAvailable]);
+
+  const targetLang = lang === "ml" ? "ml-IN" : "en-IN";
+  const matchedVoice = voices.find(
+    (voice) =>
+      voice.lang === targetLang || voice.lang.toLowerCase().startsWith(lang),
+  );
+  // No installed voice actually speaks Malayalam: the browser would silently
+  // substitute a different-language voice and mispronounce the text, which is
+  // worse than not offering playback at all.
+  const ttsAvailable = speechAvailable && (lang !== "ml" || !!matchedVoice);
 
   function speak(text: string) {
-    if (!("speechSynthesis" in window)) return;
+    if (!ttsAvailable) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang === "ml" ? "ml-IN" : "en-IN";
+    utterance.lang = targetLang;
+    if (matchedVoice) utterance.voice = matchedVoice;
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = () => setIsSpeaking(false);
     setIsSpeaking(true);
@@ -72,5 +91,6 @@ export function useSpeech(lang: "en" | "ml") {
     isSpeaking,
     isListening,
     speechAvailable,
+    ttsAvailable,
   };
 }
