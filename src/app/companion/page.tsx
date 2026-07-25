@@ -1,5 +1,10 @@
-import { ThunaApp } from "../../components/ThunaApp";
+import { AppShell } from "../../components/AppShell";
+import { CompanionScreen } from "../../components/screens/CompanionScreen";
 
 export default function CompanionPage() {
-  return <ThunaApp screen="companion" />;
+  return (
+    <AppShell>
+      <CompanionScreen />
+    </AppShell>
+  );
 }
