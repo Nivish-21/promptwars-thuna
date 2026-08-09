@@ -160,3 +160,12 @@ publication time. The pushed branch SHA matched the local commit, the remote REA
 the local file byte-for-byte, and remote `main` remained at `873af12`. The PR was not merged and no
 production deployment was requested. Credential rotation and stash cleanup still require separate
 explicit user authorisation.
+
+### Main publication authorised — 2026-08-09
+
+The user separately authorised publishing PromptWars after being told that the review branch was
+already pushed and that moving `main` could trigger production. Immediately before the release,
+PR #1 remained open, draft, clean and mergeable from `ba00ba2` into `main` at `873af12`, with no
+configured status checks. The repository permits merge, squash and rebase methods; rebase merge was
+selected to preserve its recent linear history and the task's logical commits. The source branch
+will be retained. The credential and duplicated-response-tool issues above remain out of scope.

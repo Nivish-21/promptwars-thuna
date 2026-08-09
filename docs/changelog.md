@@ -141,3 +141,19 @@ production deployment was triggered.
 draft PR [#1](https://github.com/Nivish-21/promptwars-thuna/pull/1). Verified the initial remote
 branch SHA, byte-identical remote README, mergeable draft state, and unchanged remote `main` at
 `873af12`. No GitHub status checks were configured at publication time; the PR remains unmerged.
+
+## PromptWars PR #1 main-publication authorisation (2026-08-09)
+
+**Why:** The user separately approved publishing the already-pushed PromptWars review after the
+possible production consequence was stated.
+
+- **`docs/plan.md`:** appended the exact authorised merge and post-publication verification gates.
+- **`docs/decisions.md`:** created the prescribed decision ledger and recorded why rebase merge was
+  selected over squash, merge-commit and direct-push alternatives.
+- **`docs/status.md`:** appended the pre-publication remote state, authorisation and retained
+  out-of-scope boundaries.
+- **`docs/lessons.md`:** recorded the harmless failed assumption that the optional decision ledger
+  already existed.
+
+At this record point, PR #1 was still open and draft. The release plan requires the final head to
+pass formatting and repository gates before GitHub is allowed to move `main`.
