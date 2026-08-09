@@ -151,3 +151,12 @@ separate approval.
   remains a user-authorised credential operation and was not attempted here.
 - `CompanionScreen.tsx` duplicates response-tool rendering and can leave an inert Malayalam
   Listen control when no compatible voice exists. Fix it in a separate functional change.
+
+### Publication — 2026-08-09
+
+Draft PR [#1](https://github.com/Nivish-21/promptwars-thuna/pull/1) is open and mergeable from
+`docs/readme-current-state-20260809` into `main`. GitHub reported no configured status checks at
+publication time. The pushed branch SHA matched the local commit, the remote README SHA-256 matched
+the local file byte-for-byte, and remote `main` remained at `873af12`. The PR was not merged and no
+production deployment was requested. Credential rotation and stash cleanup still require separate
+explicit user authorisation.
