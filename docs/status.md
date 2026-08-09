@@ -112,3 +112,42 @@ are both current and match.
    commit.
 4. `docs/COORDINATION.md` (the two-agent coordination bus) is now stale/no longer needed —
    fine to leave as historical record, not blocking anything.
+
+---
+
+## CURRENT STATUS — 2026-08-09, README accuracy release
+
+This section supersedes the operational state above. Work is on
+`docs/readme-current-state-20260809`, based on `origin/main` at `873af12`; `main` and the
+production deployment have not moved.
+
+- `README.md` now describes the shipped hackathon demo, all 11 page routes, exact setup and npm
+  scripts, `gemini-3.5-flash-lite`, the route-specific screen architecture, API contract,
+  consent/data boundary, government-verified safety contacts, security controls and honest
+  limitations. It no longer claims Gemini 2.0, a deleted `ThunaApp`, separate active KIRAN service,
+  retrieval grounding or formal WCAG compliance.
+- KIRAN's standalone entry and number were removed from `src/data/helplines.ts` and
+  `src/data/knowledge.ts` because the Government of India reports that KIRAN merged into
+  Tele-MANAS in 2022. `src/data/safetyContacts.test.ts` now locks the current Tele-MANAS/DISHA
+  crisis routing and prevents the superseded number returning.
+- Next.js and `eslint-config-next` are at 16.3.0. Range-scoped npm overrides resolve patched Nano
+  ID, brace-expansion and JS-YAML versions without changing unrelated direct dependencies.
+- Verification is green: clean `npm ci`; full and production audits at 0; Prettier; TypeScript;
+  ESLint; 79/79 Vitest tests; Next.js production build with 14 generated routes; README
+  fence-aware structure, secret, stale-wording and local-link checks; and HTTP 200 from every
+  hosted page route.
+- User-owned untracked `AGENTS.md`, `CLAUDE.md`, `docs/CODEX_BRIEF.md`, `.env.local`, and the
+  secret-bearing stash remain untouched and uncommitted.
+
+### Next step
+
+Commit the authorised files, push the documentation branch, open and verify a draft PR, then
+append the publication reference. Do not merge `main` or trigger a production deployment without
+separate approval.
+
+### Known issues outside this release
+
+- Rotate the exposed local Gemini key, then inspect and remove the secret-bearing stash. This
+  remains a user-authorised credential operation and was not attempted here.
+- `CompanionScreen.tsx` duplicates response-tool rendering and can leave an inert Malayalam
+  Listen control when no compatible voice exists. Fix it in a separate functional change.
