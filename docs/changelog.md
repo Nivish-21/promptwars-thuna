@@ -106,3 +106,33 @@ with no installed Malayalam voice, instead of failing visibly.
 - **Gates:** 77/77 vitest, tsc clean, eslint clean, `next build` 14/14 routes. Commit `bdc9307`;
   pushed (verified via ls-remote) and deployed; confirmed live by fetching the deployed JS
   bundle and finding the fallback string present.
+
+## README accuracy and release-blocker repair (2026-08-09)
+
+**Why:** The public README still described Gemini 2.0 Flash and the deleted `ThunaApp`
+monolith, presented KIRAN as a separate current crisis line, omitted the live/repository links
+and route map, used non-lockfile setup commands, and overstated accessibility and AI grounding.
+Dependency verification also found vulnerable production and development paths.
+
+- **`README.md`:** documented the shipped hackathon/demo boundary, hosted demo, all 11 page
+  routes, Node/npm setup, exact scripts and environment contract, Gemini 3.5 Flash-Lite, split
+  screen architecture, API schema/statuses, triage and AI safety layers, consent/data use,
+  government-verified contacts, accessibility measures, security controls and current
+  limitations. Removed stale model/component/command claims and explicit retrieval/WCAG
+  overclaims.
+- **`src/data/helplines.ts`, `src/data/knowledge.ts`:** removed KIRAN's standalone entry and
+  superseded number after the Government of India reported its 2022 merger into Tele-MANAS;
+  retained Tele-MANAS 14416 and Kerala DISHA 1056 routing.
+- **`src/data/safetyContacts.test.ts`:** added two regression tests for the current crisis-line
+  set and absence of the superseded KIRAN data.
+- **`package.json`, `package-lock.json`:** updated `next` and `eslint-config-next` from 16.2.11
+  to 16.3.0. Added range-scoped overrides for patched `nanoid@3.3.17`,
+  `brace-expansion@1.1.18`/`5.0.9`, and `js-yaml@4.3.1`; no unrelated direct dependency changed.
+- **`docs/plan.md`, `docs/status.md`, `docs/lessons.md`:** appended the approved execution plan,
+  current state, verification evidence, exact audit/tool incidents and next steps.
+
+**Verification:** clean `npm ci`; full and production `npm audit` at 0; Prettier; TypeScript;
+ESLint; 79/79 Vitest tests; Next.js 16.3.0 production build with 14 generated routes; fence-aware
+README structure/secret/stale-wording/local-link checks; `git diff --check`; and HTTP 200 for all
+11 hosted page routes. Work remains isolated on `docs/readme-current-state-20260809`; no
+production deployment was triggered.

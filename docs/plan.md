@@ -5,6 +5,7 @@ Sequence rule: scaffold → shared foundation → AI backend → hero flow → s
 flows → hardening → deploy. P1 items only if buffer remains.
 
 ## Phase 0 — Scaffold (target 10 min)
+
 - [ ] `create-next-app` (TS strict, Tailwind, ESLint, App Router, src dir).
 - [ ] Install runtime + dev deps (see dependencies.md).
 - [ ] Add shadcn/ui: button, dialog, input, label, select, card.
@@ -12,6 +13,7 @@ flows → hardening → deploy. P1 items only if buffer remains.
 - [ ] Folder structure: `src/app`, `src/components`, `src/lib`, `src/data`, `src/i18n`, `src/hooks`.
 
 ## Phase 1 — Shared foundation (target 25 min)
+
 - [ ] i18n: `en.json` + `ml.json`, `I18nProvider` + `useTranslation` hook, language toggle.
 - [ ] App context: role (Individual/Caregiver) + language, persisted to localStorage.
 - [ ] Design tokens: high-contrast palette, ≥56px targets, focus rings, reduced-motion.
@@ -19,6 +21,7 @@ flows → hardening → deploy. P1 items only if buffer remains.
 - [ ] `src/data/centres.ts` (14 district centres) + `src/data/knowledge.ts` (trusted facts).
 
 ## Phase 2 — Safety spine: triage + emergency routing (target 30 min) — BUILD FIRST
+
 - [ ] `src/data/helplines.ts` — tiered routing (108, 112, 14416, 1056, 14405, 181, 1098) with
       labels, numbers, and which tier each serves (see PRD §4A).
 - [ ] `src/lib/triage.ts` — **pure** triage state machine: input (branch choices) → routed
@@ -28,6 +31,7 @@ flows → hardening → deploy. P1 items only if buffer remains.
 - [ ] Vitest: `triage.ts` truth table (every branch → correct tier).
 
 ## Phase 3 — Secure AI backend (target 30 min)
+
 - [ ] `src/lib/gemini.ts` — server-only Gemini client, one exported `generate()` helper.
 - [ ] `src/lib/prompts.ts` — hardened system prompts (intervention, scripts individual +
       caregiver, companion, education): non-judgmental, **no medical/dosing/diagnosis**,
@@ -40,6 +44,7 @@ flows → hardening → deploy. P1 items only if buffer remains.
 - [ ] Vitest: prompt builder + input detector + output filter (pure functions).
 
 ## Phase 4 — Hero + supporting flows (target 40 min)
+
 - [ ] `useSpeech` hook: **TTS always + opt-in STT** (Chrome), capability + fallback flags.
 - [ ] `/` home: giant role-aware "I need help now" → routes into the Triage Gate.
 - [ ] Craving branch: tap-guided breathing (visual + spoken) → AI coping script (local
@@ -51,6 +56,7 @@ flows → hardening → deploy. P1 items only if buffer remains.
 - [ ] Safety Tools page: tiered one-tap helplines, saved contact, searchable centres list.
 
 ## Phase 5 — Hardening (target 25 min)
+
 - [ ] Security headers in `next.config` (CSP with `connect-src` locked to Gemini endpoint,
       `X-Frame-Options: DENY`, nosniff, referrer-policy).
 - [ ] Accessibility pass: keyboard walk, focus order, `aria-live` on AI output, ≥4.5:1
@@ -62,15 +68,18 @@ flows → hardening → deploy. P1 items only if buffer remains.
       data-use & consent notes**, accessibility & security.
 
 ## Phase 6 — Deploy (target 15 min)
+
 - [ ] Push to GitHub.
 - [ ] Vercel import + `GEMINI_API_KEY` env + deploy.
 - [ ] Smoke test all P0 journeys on the live URL (Chrome).
 
 ## P1 — only if buffer remains
+
 - [ ] AI Companion Chat (voice, grounded in knowledge base, crisis routing).
 - [ ] Education / Myth-vs-Fact library (static cards + AI Q&A).
 
 ## Demo video golden path (record last)
+
 1. Language switch EN→ML on home.
 2. Individual: "I need help now" → **triage** → "safe but craving" → tap-guided + spoken AI
    script → "still struggling" → support (14405 / contact).
@@ -89,6 +98,7 @@ Deps installed once by the backend thread to kill the `package.json` race; the U
 must NOT run `npm install`.
 
 **Backend / safety / security (this thread):**
+
 - [x] Install all deps (backend + UI set) + `vitest.config.ts` + `.env.example` — unblocks UI agent
 - [x] `src/lib/aiSchema.ts` — zod request schema (security boundary) + `AiResponse` type
 - [x] `src/lib/gemini.ts` — `server-only` Gemini 2.0 Flash client, `generate()` helper
@@ -99,18 +109,21 @@ must NOT run `npm install`.
 - [ ] Integrate UI branch, smoke-test live on Vercel
 
 **UI / client (second agent — branch `ui`, brief handed to user):**
+
 - [ ] Providers (i18n, app context, `useSpeech`), app shell, home, triage gate
 - [ ] Craving flow, emergency/crisis screens, scripts, safety tools, onboarding/consent
 - [ ] Companion Chat (`mode:"companion"`) — PROMOTED to core, headline GenAI surface
 - [ ] Education Q&A (`mode:"education"`) if time remains
 
 **Decisions locked this session:**
+
 - Backend exposes ALL 4 AI modes (coping/script/companion/education); each passes guardrails + output filter.
 - `/api/ai` is non-streaming JSON for reliability; UI fakes a client-side typewriter reveal for "live AI" feel.
 - Testing NOT downscoped (reviewer suggested triage-only): triage + safety suites are already green =
   banked rubric points; only cheap new pure-function tests added.
 
 ---
+
 Status: PLAN v2 (post panel review) — Phases 0–2 shipped; Phase 3–6 in progress via parallel split.
 Phase 3–6 integration session (below): steps 0–3 done, step 4 (push + live verify) pending a
 working Gemini key.
@@ -159,3 +172,31 @@ Full suite: 77/77 vitest tests pass, `tsc --noEmit` clean, eslint clean, prettie
 **Explicit scope guard held throughout:** no edits made to any UI-owned file (pages,
 `ThunaApp.tsx`, `AppShell.tsx`, hooks, `src/i18n/*`, `src/providers/*`, `globals.css`,
 `layout.tsx`).
+
+---
+
+## 2026-08-09 — README accuracy and release-blocker repair
+
+**Status:** APPROVED by the user's repeated `go` instructions and standing direction to repair
+README blockers autonomously.
+
+Goal: publish a source-accurate README without moving production, while correcting the smallest
+high-stakes data and dependency defects found by verification.
+
+- [x] Create `docs/readme-current-state-20260809`; preserve the three user-owned untracked files
+      and the secret-bearing stash exactly as found.
+- [x] Upgrade `next` and `eslint-config-next` from 16.2.11 to exact 16.3.0, regenerate only
+      `package-lock.json`, and constrain only any vulnerable compatible transitive that remains.
+- [x] Remove standalone KIRAN claims from current helpline/knowledge data because it merged into
+      Tele-MANAS in 2022; retain current Tele-MANAS and DISHA crisis routing.
+- [x] Update `README.md` from source and project ledgers, including demo scope, routes, commands,
+      Gemini 3.5 Flash-Lite, split-screen architecture, consent/data flow, safety and limitations.
+- [x] Append status, changelog and lessons without rewriting history.
+- [x] Pass clean install, production audit, Prettier, typecheck, ESLint, full tests, production
+      build, fence-aware README validation, route/link probes and diff hygiene.
+- [ ] Commit only authorised files, push the branch, open a draft PR and verify remote content;
+      do not merge production-tracked `main` without separate deployment approval.
+
+Out of scope: the duplicated `CompanionScreen.tsx` response tools can leave an inert Malayalam
+Listen control when no compatible voice exists. Record the known issue in status for a later
+functional change.
