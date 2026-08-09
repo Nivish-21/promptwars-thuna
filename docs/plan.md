@@ -200,3 +200,24 @@ high-stakes data and dependency defects found by verification.
 Out of scope: the duplicated `CompanionScreen.tsx` response tools can leave an inert Malayalam
 Listen control when no compatible voice exists. Record the known issue in status for a later
 functional change.
+
+---
+
+## 2026-08-09 — Publish PromptWars PR #1 to `main`
+
+**Status:** APPROVED by the user's “You could push the promptwars one” instruction, given after
+the branch publication and possible production consequence were stated explicitly.
+
+**Assumption:** “push” means publish the already-pushed draft PR to `main`; pushing only the
+review branch would be a no-op because remote commit `ba00ba2` is already present.
+
+- [x] Reconfirm the PR target, head SHA, clean merge state, configured checks, repository merge
+      settings and current remote `main` without touching the three user-owned untracked files.
+- [x] Record the merge-method decision and append the publication status/changelog entries.
+- [ ] Commit and push only the task-owned documentation records to the existing PR branch.
+- [x] Rerun the documentation formatter plus the repository's direct release gates on the final
+      PR head.
+- [ ] Mark PR #1 ready and rebase-merge it into `main`; retain the source branch and accept the
+      repository's automatic production deployment if configured.
+- [ ] Verify the PR state, remote `main` SHA and README content, then observe any reported
+      deployment check without bypassing it.

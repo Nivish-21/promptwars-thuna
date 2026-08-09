@@ -40,3 +40,10 @@ service links failed without changing the file because its expected paragraph co
 did not match the current line wrapping. The README had already received earlier edits.
 Re-read the literal target region after each substantial documentation patch and use the
 smallest current context for follow-up edits.
+
+## 2026-08-09 — Optional decisions ledger was assumed to exist
+
+While preparing the authorised PR merge, `tail docs/decisions.md` failed because this
+repository had never created that optional ledger. The failure did not change local or
+remote state. Check optional ledger paths before reading them; when the first qualifying
+decision occurs, initialise the missing file explicitly instead of assuming it exists.
