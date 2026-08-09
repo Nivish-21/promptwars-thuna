@@ -194,7 +194,7 @@ high-stakes data and dependency defects found by verification.
 - [x] Append status, changelog and lessons without rewriting history.
 - [x] Pass clean install, production audit, Prettier, typecheck, ESLint, full tests, production
       build, fence-aware README validation, route/link probes and diff hygiene.
-- [ ] Commit only authorised files, push the branch, open a draft PR and verify remote content;
+- [x] Commit only authorised files, push the branch, open a draft PR and verify remote content;
       do not merge production-tracked `main` without separate deployment approval.
 
 Out of scope: the duplicated `CompanionScreen.tsx` response tools can leave an inert Malayalam

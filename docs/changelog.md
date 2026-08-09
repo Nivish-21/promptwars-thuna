@@ -136,3 +136,8 @@ ESLint; 79/79 Vitest tests; Next.js 16.3.0 production build with 14 generated ro
 README structure/secret/stale-wording/local-link checks; `git diff --check`; and HTTP 200 for all
 11 hosted page routes. Work remains isolated on `docs/readme-current-state-20260809`; no
 production deployment was triggered.
+
+**Publication:** committed as `5ba3b39`, pushed `docs/readme-current-state-20260809`, and opened
+draft PR [#1](https://github.com/Nivish-21/promptwars-thuna/pull/1). Verified the initial remote
+branch SHA, byte-identical remote README, mergeable draft state, and unchanged remote `main` at
+`873af12`. No GitHub status checks were configured at publication time; the PR remains unmerged.
