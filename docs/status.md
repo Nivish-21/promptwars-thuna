@@ -169,3 +169,17 @@ PR #1 remained open, draft, clean and mergeable from `ba00ba2` into `main` at `8
 configured status checks. The repository permits merge, squash and rebase methods; rebase merge was
 selected to preserve its recent linear history and the task's logical commits. The source branch
 will be retained. The credential and duplicated-response-tool issues above remain out of scope.
+
+### Main publication complete — 2026-08-09
+
+PR [#1](https://github.com/Nivish-21/promptwars-thuna/pull/1) was marked ready and rebase-merged
+into `main` at `2026-08-09T11:59:48Z` after the final branch head passed Prettier, ESLint,
+TypeScript, 79/79 tests, both zero-vulnerability audits and the 14-route production build. GitHub
+reported merged `main` commit `d7cd375`, retained source branch `ad3100b`, and no configured status
+checks. The remote README Git blob matched the validated local file at
+`3ce75d43ef83ad56f56fd4a089bf1715d0b12714`.
+
+No automatic production deployment followed the merge: GitHub reported no deployment record,
+Vercel's newest `promptwars` production deployment remained 15 days old, and the public domain
+continued returning its older cached build. No manual deployment was attempted. The separate
+credential-rotation and duplicated-response-tool issues remain unchanged and out of scope.

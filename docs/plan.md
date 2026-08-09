@@ -214,10 +214,10 @@ review branch would be a no-op because remote commit `ba00ba2` is already presen
 - [x] Reconfirm the PR target, head SHA, clean merge state, configured checks, repository merge
       settings and current remote `main` without touching the three user-owned untracked files.
 - [x] Record the merge-method decision and append the publication status/changelog entries.
-- [ ] Commit and push only the task-owned documentation records to the existing PR branch.
+- [x] Commit and push only the task-owned documentation records to the existing PR branch.
 - [x] Rerun the documentation formatter plus the repository's direct release gates on the final
       PR head.
-- [ ] Mark PR #1 ready and rebase-merge it into `main`; retain the source branch and accept the
+- [x] Mark PR #1 ready and rebase-merge it into `main`; retain the source branch and accept the
       repository's automatic production deployment if configured.
-- [ ] Verify the PR state, remote `main` SHA and README content, then observe any reported
+- [x] Verify the PR state, remote `main` SHA and README content, then observe any reported
       deployment check without bypassing it.

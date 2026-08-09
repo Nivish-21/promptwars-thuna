@@ -157,3 +157,17 @@ possible production consequence was stated.
 
 At this record point, PR #1 was still open and draft. The release plan requires the final head to
 pass formatting and repository gates before GitHub is allowed to move `main`.
+
+## PromptWars README release published to `main` (2026-08-09)
+
+**What changed:** PR [#1](https://github.com/Nivish-21/promptwars-thuna/pull/1) was marked ready
+and rebase-merged into `main`. GitHub recorded merged commit `d7cd375`; the review branch remains
+available at `ad3100b`. These final status, changelog and plan entries record the completed release.
+
+**Why:** The user explicitly authorised publishing the already-pushed PromptWars review after the
+possible production consequence was disclosed.
+
+**Verification:** The final PR head passed Prettier, ESLint, strict TypeScript, 79/79 Vitest tests,
+full and production audits at zero and a 14-route Next.js build. After merge, remote `main`, PR
+state and the README Git blob were verified independently. No Vercel deployment was created; the
+newest production deployment remained 15 days old, so no manual production action was inferred.
